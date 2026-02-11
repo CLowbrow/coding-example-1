@@ -1,7 +1,15 @@
 const SEARCH_ENDPOINT = "/api/cities/search";
 
-export async function fetchCitiesByQuery(query) {
-  const params = new URLSearchParams({ q: query });
+export async function fetchCitiesPage({ query, limit, cursor = null }) {
+  const params = new URLSearchParams({
+    q: query,
+    limit: String(limit),
+  });
+
+  if (cursor) {
+    params.set("cursor", cursor);
+  }
+
   const response = await fetch(`${SEARCH_ENDPOINT}?${params.toString()}`);
 
   if (!response.ok) {
@@ -9,5 +17,13 @@ export async function fetchCitiesByQuery(query) {
   }
 
   const payload = await response.json();
-  return payload.results ?? [];
+
+  return {
+    results: payload.results ?? [],
+    pagination: payload.pagination ?? {
+      has_more: false,
+      limit,
+      next_cursor: null,
+    },
+  };
 }
